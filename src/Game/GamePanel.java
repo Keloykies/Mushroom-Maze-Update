@@ -36,6 +36,13 @@ public class GamePanel extends JPanel {
     private static final Color COMPLETED_GREEN = new Color(55, 170, 85);
 
     // ==========================================
+    // BENCHMARK SETTINGS
+    // ==========================================
+
+    private static final int BENCHMARK_WARMUP_RUNS = 5;
+    private static final int BENCHMARK_MEASURED_RUNS = 100;
+
+    // ==========================================
     // IMAGES
     // ==========================================
 
@@ -131,22 +138,6 @@ public class GamePanel extends JPanel {
 
     private boolean solverFinished = false;
     private boolean solverPaused = false;
-
-    // ==========================================
-    // LIVE QUEUE / STACK / PRIORITY QUEUE DATA
-    // ==========================================
-
-    private ArrayList<ArrayList<Point>> frontierSnapshots = new ArrayList<>();
-
-    private JLabel frontierTitleLabel;
-    private JLabel frontierSizeLabel;
-    private JTextArea frontierTextArea;
-
-    // ==========================================
-    // STEP-BY-STEP EXPLANATION
-    // ==========================================
-
-    private JTextArea explanationTextArea;
 
     // ==========================================
     // UI COMPONENTS
@@ -464,8 +455,6 @@ public class GamePanel extends JPanel {
             algorithmTimer.setInitialDelay(delay);
         }
 
-        // Apply the same speed to all three comparison mazes.
-
         if (comparisonView != null) {
             comparisonView.setAnimationDelay(delay);
         }
@@ -517,9 +506,6 @@ public class GamePanel extends JPanel {
             );
         }
 
-        // Hide the regular statistics panel in comparison mode.
-        // The comparison view has its own results table.
-
         if (statisticsPanel != null) {
             statisticsPanel.setVisible(!show);
         }
@@ -542,7 +528,7 @@ public class GamePanel extends JPanel {
         statisticsPanel.setBackground(DARK_GREEN);
 
         statisticsPanel.setBorder(
-            BorderFactory.createEmptyBorder(5, 20, 12, 20)
+            BorderFactory.createEmptyBorder(5, 20, 8, 20)
         );
 
         statusLabel = new JLabel("Ready to explore the maze!");
@@ -579,9 +565,9 @@ public class GamePanel extends JPanel {
 
         statusPanel.add(solverProgressBar, BorderLayout.SOUTH);
 
-        // STATISTICS CARDS
-
-        JPanel cardsPanel = new JPanel(new GridLayout(1, 3, 12, 0));
+        JPanel cardsPanel = new JPanel(
+            new GridLayout(1, 3, 12, 0)
+        );
 
         cardsPanel.setOpaque(false);
 
@@ -589,115 +575,17 @@ public class GamePanel extends JPanel {
         pathValue = createStatValue("0");
         timeValue = createStatValue("00:00:00");
 
-        cardsPanel.add(createStatCard("VISITED CELLS", visitedValue));
-        cardsPanel.add(createStatCard("PATH LENGTH", pathValue));
-        cardsPanel.add(createStatCard("EXECUTION TIME", timeValue));
-
-        // FRONTIER PANEL
-
-        JPanel frontierPanel = new JPanel(new BorderLayout(5, 5));
-
-        frontierPanel.setBackground(PANEL_GREEN);
-
-        frontierPanel.setBorder(
-            BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(new Color(77, 111, 78), 1),
-                BorderFactory.createEmptyBorder(7, 10, 7, 10)
-            )
+        cardsPanel.add(
+            createStatCard("VISITED CELLS", visitedValue)
         );
 
-        frontierPanel.setPreferredSize(new Dimension(300, 190));
-
-        frontierTitleLabel = new JLabel("ALGORITHM DATA STRUCTURE");
-
-        frontierTitleLabel.setFont(new Font("Arial", Font.BOLD, 10));
-        frontierTitleLabel.setForeground(GOLD);
-
-        frontierSizeLabel = new JLabel("Size: 0");
-
-        frontierSizeLabel.setFont(new Font("Arial", Font.BOLD, 10));
-        frontierSizeLabel.setForeground(TEXT_COLOR);
-
-        JPanel frontierHeader = new JPanel(new BorderLayout());
-
-        frontierHeader.setOpaque(false);
-
-        frontierHeader.add(frontierTitleLabel, BorderLayout.WEST);
-        frontierHeader.add(frontierSizeLabel, BorderLayout.EAST);
-
-        frontierTextArea = new JTextArea();
-
-        frontierTextArea.setEditable(false);
-        frontierTextArea.setFocusable(false);
-        frontierTextArea.setLineWrap(true);
-        frontierTextArea.setWrapStyleWord(true);
-
-        frontierTextArea.setFont(new Font("Consolas", Font.PLAIN, 10));
-        frontierTextArea.setForeground(TEXT_COLOR);
-        frontierTextArea.setBackground(PANEL_GREEN);
-
-        frontierTextArea.setText("Waiting for algorithm...");
-
-        JScrollPane frontierScroll = new JScrollPane(frontierTextArea);
-        frontierScroll.setBorder(null);
-
-        JLabel explanationTitle =
-            new JLabel("STEP-BY-STEP EXPLANATION");
-
-        explanationTitle.setFont(new Font("Arial", Font.BOLD, 10));
-        explanationTitle.setForeground(GOLD);
-
-        explanationTextArea = new JTextArea();
-
-        explanationTextArea.setEditable(false);
-        explanationTextArea.setFocusable(false);
-        explanationTextArea.setLineWrap(true);
-        explanationTextArea.setWrapStyleWord(true);
-
-        explanationTextArea.setFont(new Font("Arial", Font.PLAIN, 10));
-        explanationTextArea.setForeground(TEXT_COLOR);
-        explanationTextArea.setBackground(PANEL_GREEN);
-
-        explanationTextArea.setText(
-            "Start the algorithm to see its explanation."
+        cardsPanel.add(
+            createStatCard("PATH LENGTH", pathValue)
         );
 
-        JScrollPane explanationScroll =
-            new JScrollPane(explanationTextArea);
-
-        explanationScroll.setBorder(null);
-
-        JPanel frontierContent = new JPanel(new GridLayout(2, 1, 0, 8));
-        frontierContent.setOpaque(false);
-
-        JPanel queueSection = new JPanel(new BorderLayout(0, 5));
-        queueSection.setOpaque(false);
-
-        queueSection.add(frontierHeader, BorderLayout.NORTH);
-        queueSection.add(frontierScroll, BorderLayout.CENTER);
-
-        JPanel explanationSection = new JPanel(new BorderLayout(0, 5));
-        explanationSection.setOpaque(false);
-
-        explanationSection.add(explanationTitle, BorderLayout.NORTH);
-        explanationSection.add(explanationScroll, BorderLayout.CENTER);
-
-        frontierContent.add(queueSection);
-        frontierContent.add(explanationSection);
-
-        frontierPanel.add(frontierContent, BorderLayout.CENTER);
-
-        // COMBINE STATISTICS AND DATA STRUCTURE
-
-        JPanel statisticsContent =
-            new JPanel(new BorderLayout(12, 0));
-
-        statisticsContent.setOpaque(false);
-
-        statisticsContent.add(cardsPanel, BorderLayout.CENTER);
-        statisticsContent.add(frontierPanel, BorderLayout.EAST);
-
-        // LEGEND
+        cardsPanel.add(
+            createStatCard("EXECUTION TIME", timeValue)
+        );
 
         legendPanel = new JPanel(
             new FlowLayout(FlowLayout.CENTER, 18, 8)
@@ -710,10 +598,12 @@ public class GamePanel extends JPanel {
         addLegend(legendPanel, new Color(110, 150, 85), "Open Path");
 
         statisticsPanel.add(statusPanel, BorderLayout.NORTH);
-        statisticsPanel.add(statisticsContent, BorderLayout.CENTER);
+        statisticsPanel.add(cardsPanel, BorderLayout.CENTER);
         statisticsPanel.add(legendPanel, BorderLayout.SOUTH);
 
-        statisticsPanel.setPreferredSize(new Dimension(1000, 245));
+        statisticsPanel.setPreferredSize(
+            new Dimension(1000, 155)
+        );
 
         add(statisticsPanel, BorderLayout.SOUTH);
     }
@@ -798,234 +688,12 @@ public class GamePanel extends JPanel {
     }
 
     // ==========================================
-    // UPDATE QUEUE / STACK / PRIORITY QUEUE
-    // ==========================================
-
-    private void updateFrontierDisplay(int index) {
-
-        if (frontierTextArea == null) {
-            return;
-        }
-
-        if (index < 0 || index >= frontierSnapshots.size()) {
-            return;
-        }
-
-        ArrayList<Point> snapshot = frontierSnapshots.get(index);
-
-        StringBuilder display = new StringBuilder();
-
-        if ("BFS Solver".equals(selectedMode)) {
-
-            display.append("FRONT -> ");
-
-        } else if ("DFS Solver".equals(selectedMode)) {
-
-            display.append("TOP -> ");
-
-        } else if ("A* Solver".equals(selectedMode)) {
-
-            display.append("LOWEST F -> ");
-        }
-
-        if (snapshot.isEmpty()) {
-
-            display.append("EMPTY");
-
-        } else {
-
-            for (int i = 0; i < snapshot.size(); i++) {
-
-                Point point = snapshot.get(i);
-
-                display.append("(")
-                    .append(point.x + 1)
-                    .append(", ")
-                    .append(point.y + 1)
-                    .append(")");
-
-                if (i < snapshot.size() - 1) {
-                    display.append("  |  ");
-                }
-            }
-        }
-
-        frontierTextArea.setText(display.toString());
-
-        frontierSizeLabel.setText("Size: " + snapshot.size());
-
-        frontierTextArea.setCaretPosition(0);
-    }
-
-    // ==========================================
-    // UPDATE ALGORITHM EXPLANATION
-    // ==========================================
-
-    private void updateAlgorithmExplanation() {
-
-        if (explanationTextArea == null) {
-            return;
-        }
-
-        StringBuilder explanation = new StringBuilder();
-
-        if (solverFinished && solutionPath.isEmpty()) {
-
-            explanation.append(
-                "The algorithm has finished searching.\n\n"
-            );
-
-            explanation.append(
-                "No solution path was found for this maze."
-            );
-
-        } else if ("BFS Solver".equals(selectedMode)) {
-
-            if (visitedIndex > 0 && visitedIndex <= visitedCells.size()) {
-
-                Point current = visitedCells.get(visitedIndex - 1);
-
-                explanation.append("BFS is exploring cell (")
-                    .append(current.x + 1)
-                    .append(", ")
-                    .append(current.y + 1)
-                    .append(").\n\n");
-
-                explanation.append(
-                    "The current cell was removed from the FRONT of the Queue.\n\n"
-                );
-
-                explanation.append(
-                    "BFS checks neighboring cells and adds valid, unvisited cells to the BACK of the Queue.\n\n"
-                );
-
-                explanation.append("FIFO: First In, First Out.");
-            }
-
-        } else if ("DFS Solver".equals(selectedMode)) {
-
-            if (visitedIndex > 0 && visitedIndex <= visitedCells.size()) {
-
-                Point current = visitedCells.get(visitedIndex - 1);
-
-                explanation.append("DFS is exploring cell (")
-                    .append(current.x + 1)
-                    .append(", ")
-                    .append(current.y + 1)
-                    .append(").\n\n");
-
-                explanation.append(
-                    "The current cell was removed from the TOP of the Stack.\n\n"
-                );
-
-                explanation.append(
-                    "DFS explores an available neighboring cell and continues deeper before backtracking when necessary.\n\n"
-                );
-
-                explanation.append("LIFO: Last In, First Out.");
-            }
-
-        } else if ("A* Solver".equals(selectedMode)) {
-
-            if (visitedIndex > 0 && visitedIndex <= visitedCells.size()) {
-
-                Point current = visitedCells.get(visitedIndex - 1);
-
-                explanation.append("A* is exploring cell (")
-                    .append(current.x + 1)
-                    .append(", ")
-                    .append(current.y + 1)
-                    .append(").\n\n");
-
-                explanation.append(
-                    "A* selects the cell with the lowest estimated total cost.\n\n"
-                );
-
-                explanation.append("f(n) = g(n) + h(n)\n\n");
-
-                explanation.append(
-                    "g(n): Cost from the start.\n"
-                );
-
-                explanation.append(
-                    "h(n): Manhattan distance to the exit.\n\n"
-                );
-
-                explanation.append(
-                    "The Priority Queue organizes cells according to their f-score."
-                );
-            }
-        }
-
-        if (!solverFinished
-                && visitedIndex >= visitedCells.size()
-                && pathIndex < solutionPath.size()) {
-
-            Point current = solutionPath.get(pathIndex);
-
-            explanation.setLength(0);
-
-            explanation.append(
-                "Exploration is complete.\n\n"
-            );
-
-            explanation.append(
-                "The algorithm is now following the solution path.\n\n"
-            );
-
-            explanation.append("Current path cell: (")
-                .append(current.x + 1)
-                .append(", ")
-                .append(current.y + 1)
-                .append(").\n\n");
-
-            explanation.append("Path progress: ")
-                .append(pathIndex + 1)
-                .append("/")
-                .append(solutionPath.size());
-        }
-
-        if (solverFinished && !solutionPath.isEmpty()) {
-
-            explanation.setLength(0);
-
-            explanation.append(selectedMode)
-                .append(" has completed the maze search.\n\n");
-
-            explanation.append("Visited cells: ")
-                .append(visitedCells.size())
-                .append("\n\n");
-
-            explanation.append("Solution path length: ")
-                .append(solutionPath.size())
-                .append("\n\n");
-
-            explanation.append("Execution time: ")
-                .append(String.format("%.4f ms", executionTime))
-                .append("\n\n");
-
-            explanation.append(
-                "The algorithm has completed its search."
-            );
-        }
-
-        if (explanation.length() == 0) {
-            explanation.append(
-                "Start the algorithm to see its explanation."
-            );
-        }
-
-        explanationTextArea.setText(explanation.toString());
-        explanationTextArea.setCaretPosition(0);
-    }
-
-    // ==========================================
     // SOLVER BUTTON
     // ==========================================
 
     private void handleSolverButton() {
 
-        if (maze == null || won) {
+        if (maze == null) {
             return;
         }
 
@@ -1223,9 +891,6 @@ public class GamePanel extends JPanel {
 
         showComparisonView(isComparison);
 
-        // Ensure the regular statistics panel is visible
-        // for all modes except Algorithm Comparison.
-
         statisticsPanel.setVisible(!isComparison);
 
         facingLeft = false;
@@ -1239,33 +904,7 @@ public class GamePanel extends JPanel {
         visitedIndex = 0;
         pathIndex = 0;
 
-        // RESET FRONTIER
-
-        frontierSnapshots.clear();
-
-        if (frontierTextArea != null) {
-            frontierTextArea.setText("Waiting for algorithm...");
-        }
-
-        if (frontierSizeLabel != null) {
-            frontierSizeLabel.setText("Size: 0");
-        }
-
-        if (frontierTitleLabel != null) {
-            frontierTitleLabel.setText("ALGORITHM DATA STRUCTURE");
-        }
-
-        // RESET EXPLANATION
-
-        if (explanationTextArea != null) {
-            explanationTextArea.setText(
-                "Start the algorithm to see its explanation."
-            );
-        }
-
         executionTime = 0;
-
-        // RESET MANUAL STATISTICS
 
         manualVisitedCells.clear();
 
@@ -1282,13 +921,9 @@ public class GamePanel extends JPanel {
 
         timeValue.setText("00:00:00");
 
-        // RESET SOLVER PROGRESS
-
         solverProgressBar.setValue(0);
         solverProgressBar.setString("0%");
         solverProgressBar.setForeground(VISITED_BLUE);
-
-        // RESET SPEED
 
         speedSelector.setSelectedItem("NORMAL");
 
@@ -1326,8 +961,6 @@ public class GamePanel extends JPanel {
         modeLabel.setText(
             selectedMode + "  |  " + mazeSize + " x " + mazeSize
         );
-
-        // Reset control states.
 
         autoStartButton.setEnabled(true);
         changeMazeButton.setEnabled(true);
@@ -1661,6 +1294,134 @@ public class GamePanel extends JPanel {
     }
 
     // ==========================================
+    // RESET SOLVER BEFORE A NEW RUN
+    // ==========================================
+
+    private void resetSolverRunState() {
+
+        stopTimers();
+
+        won = false;
+
+        solverPaused = false;
+        solverFinished = false;
+
+        visitedCells.clear();
+        solutionPath.clear();
+
+        visitedIndex = 0;
+        pathIndex = 0;
+
+        playerEntity.reset(maze);
+
+        player = idleImage;
+        facingLeft = false;
+
+        visitedValue.setText("0");
+        pathValue.setText("0");
+        timeValue.setText("0.0000 ms");
+
+        executionTime = 0;
+
+        solverProgressBar.setValue(0);
+        solverProgressBar.setString("0%");
+        solverProgressBar.setForeground(VISITED_BLUE);
+
+        autoStartButton.setText("AUTO START");
+
+        statusLabel.setText("Preparing a new solver run...");
+
+        mazeCanvas.repaint();
+    }
+
+    // ==========================================
+    // BENCHMARK BFS
+    // ==========================================
+
+    private double benchmarkBFS(Maze targetMaze) {
+
+        // Warm-up runs
+        for (int i = 0; i < BENCHMARK_WARMUP_RUNS; i++) {
+            BFS.findPath(targetMaze, false);
+        }
+
+        long totalTime = 0;
+
+        // Measured runs
+        for (int i = 0; i < BENCHMARK_MEASURED_RUNS; i++) {
+
+            long startTime = System.nanoTime();
+
+            BFS.findPath(targetMaze, false);
+
+            long endTime = System.nanoTime();
+
+            totalTime += endTime - startTime;
+        }
+
+        return (totalTime / (double) BENCHMARK_MEASURED_RUNS)
+                / 1_000_000.0;
+    }
+
+    // ==========================================
+    // BENCHMARK DFS
+    // ==========================================
+
+    private double benchmarkDFS(Maze targetMaze) {
+
+        // Warm-up runs
+        for (int i = 0; i < BENCHMARK_WARMUP_RUNS; i++) {
+            DFS.findPath(targetMaze, false);
+        }
+
+        long totalTime = 0;
+
+        // Measured runs
+        for (int i = 0; i < BENCHMARK_MEASURED_RUNS; i++) {
+
+            long startTime = System.nanoTime();
+
+            DFS.findPath(targetMaze, false);
+
+            long endTime = System.nanoTime();
+
+            totalTime += endTime - startTime;
+        }
+
+        return (totalTime / (double) BENCHMARK_MEASURED_RUNS)
+                / 1_000_000.0;
+    }
+
+    // ==========================================
+    // BENCHMARK A*
+    // ==========================================
+
+    private double benchmarkAStar(Maze targetMaze) {
+
+        // Warm-up runs
+        for (int i = 0; i < BENCHMARK_WARMUP_RUNS; i++) {
+            AStar.findPath(targetMaze, false);
+        }
+
+        long totalTime = 0;
+
+        // Measured runs
+        for (int i = 0; i < BENCHMARK_MEASURED_RUNS; i++) {
+
+            long startTime = System.nanoTime();
+
+            AStar.findPath(targetMaze, false);
+
+            long endTime = System.nanoTime();
+
+            totalTime += endTime - startTime;
+        }
+
+        return (totalTime / (double) BENCHMARK_MEASURED_RUNS)
+                / 1_000_000.0;
+    }
+
+    // ==========================================
     // RUN BFS
     // ==========================================
 
@@ -1671,38 +1432,21 @@ public class GamePanel extends JPanel {
             return;
         }
 
-        stopTimers();
-
-        solverPaused = false;
+        resetSolverRunState();
 
         autoStartButton.setText("PAUSE");
 
-        statusLabel.setText("BFS is exploring the maze...");
+        statusLabel.setText(
+            "BFS is benchmarking and preparing the maze..."
+        );
 
-        long startTime = System.nanoTime();
+        executionTime = benchmarkBFS(maze);
 
-        BFS.SearchResult result = BFS.findPath(maze);
-
-        long endTime = System.nanoTime();
-
-        executionTime = (endTime - startTime) / 1_000_000.0;
+        // Actual result used for animation
+        BFS.SearchResult result = BFS.findPath(maze, false);
 
         visitedCells = result.getVisitedOrder();
         solutionPath = result.getPath();
-
-        frontierSnapshots = result.getQueueSnapshots();
-
-        frontierTitleLabel.setText("BFS QUEUE (FIFO)");
-        frontierTextArea.setText("Queue is ready...");
-        frontierSizeLabel.setText("Size: 0");
-
-        playerEntity.reset(maze);
-
-        player = idleImage;
-        facingLeft = false;
-
-        visitedIndex = 0;
-        pathIndex = 0;
 
         updateStatistics();
 
@@ -1720,38 +1464,21 @@ public class GamePanel extends JPanel {
             return;
         }
 
-        stopTimers();
-
-        solverPaused = false;
+        resetSolverRunState();
 
         autoStartButton.setText("PAUSE");
 
-        statusLabel.setText("DFS is exploring the maze...");
+        statusLabel.setText(
+            "DFS is benchmarking and preparing the maze..."
+        );
 
-        long startTime = System.nanoTime();
+        executionTime = benchmarkDFS(maze);
 
-        DFS.SearchResult result = DFS.findPath(maze);
-
-        long endTime = System.nanoTime();
-
-        executionTime = (endTime - startTime) / 1_000_000.0;
+        // Actual result used for animation
+        DFS.SearchResult result = DFS.findPath(maze, false);
 
         visitedCells = result.getVisitedOrder();
         solutionPath = result.getPath();
-
-        frontierSnapshots = result.getStackSnapshots();
-
-        frontierTitleLabel.setText("DFS STACK (LIFO)");
-        frontierTextArea.setText("Stack is ready...");
-        frontierSizeLabel.setText("Size: 0");
-
-        playerEntity.reset(maze);
-
-        player = idleImage;
-        facingLeft = false;
-
-        visitedIndex = 0;
-        pathIndex = 0;
 
         updateStatistics();
 
@@ -1769,38 +1496,21 @@ public class GamePanel extends JPanel {
             return;
         }
 
-        stopTimers();
-
-        solverPaused = false;
+        resetSolverRunState();
 
         autoStartButton.setText("PAUSE");
 
-        statusLabel.setText("A* is exploring the maze...");
+        statusLabel.setText(
+            "A* is benchmarking and preparing the maze..."
+        );
 
-        long startTime = System.nanoTime();
+        executionTime = benchmarkAStar(maze);
 
-        AStar.SearchResult result = AStar.findPath(maze);
-
-        long endTime = System.nanoTime();
-
-        executionTime = (endTime - startTime) / 1_000_000.0;
+        // Actual result used for animation
+        AStar.SearchResult result = AStar.findPath(maze, false);
 
         visitedCells = result.getVisitedOrder();
         solutionPath = result.getPath();
-
-        frontierSnapshots = result.getOpenListSnapshots();
-
-        frontierTitleLabel.setText("A* PRIORITY QUEUE (LOWEST F)");
-        frontierTextArea.setText("Priority Queue is ready...");
-        frontierSizeLabel.setText("Size: 0");
-
-        playerEntity.reset(maze);
-
-        player = idleImage;
-        facingLeft = false;
-
-        visitedIndex = 0;
-        pathIndex = 0;
 
         updateStatistics();
 
@@ -1836,13 +1546,6 @@ public class GamePanel extends JPanel {
             "Preparing BFS, DFS, and A* on the same maze..."
         );
 
-        explanationTextArea.setText(
-            "ALGORITHM COMPARISON\n\n"
-            + "BFS, DFS, and A* will solve the same maze.\n\n"
-            + "Each algorithm has its own maze animation.\n\n"
-            + "The results table will update while the algorithms run."
-        );
-
         comparisonWorker =
             new SwingWorker<List<AlgorithmComparisonView.ComparisonData>, Void>() {
 
@@ -1853,23 +1556,14 @@ public class GamePanel extends JPanel {
                 ArrayList<AlgorithmComparisonView.ComparisonData> results =
                     new ArrayList<>();
 
-                // WARM-UP RUNS
-
-                BFS.findPath(comparisonMaze, false);
-                DFS.findPath(comparisonMaze, false);
-                AStar.findPath(comparisonMaze, false);
-
+                // ======================================
                 // BFS
+                // ======================================
 
-                long bfsStart = System.nanoTime();
+                double bfsTime = benchmarkBFS(comparisonMaze);
 
                 BFS.SearchResult bfsResult =
                     BFS.findPath(comparisonMaze, false);
-
-                long bfsEnd = System.nanoTime();
-
-                double bfsTime =
-                    (bfsEnd - bfsStart) / 1_000_000.0;
 
                 results.add(
                     new AlgorithmComparisonView.ComparisonData(
@@ -1880,17 +1574,14 @@ public class GamePanel extends JPanel {
                     )
                 );
 
+                // ======================================
                 // DFS
+                // ======================================
 
-                long dfsStart = System.nanoTime();
+                double dfsTime = benchmarkDFS(comparisonMaze);
 
                 DFS.SearchResult dfsResult =
                     DFS.findPath(comparisonMaze, false);
-
-                long dfsEnd = System.nanoTime();
-
-                double dfsTime =
-                    (dfsEnd - dfsStart) / 1_000_000.0;
 
                 results.add(
                     new AlgorithmComparisonView.ComparisonData(
@@ -1901,17 +1592,14 @@ public class GamePanel extends JPanel {
                     )
                 );
 
+                // ======================================
                 // A*
+                // ======================================
 
-                long aStarStart = System.nanoTime();
+                double aStarTime = benchmarkAStar(comparisonMaze);
 
                 AStar.SearchResult aStarResult =
                     AStar.findPath(comparisonMaze, false);
-
-                long aStarEnd = System.nanoTime();
-
-                double aStarTime =
-                    (aStarEnd - aStarStart) / 1_000_000.0;
 
                 results.add(
                     new AlgorithmComparisonView.ComparisonData(
@@ -2019,28 +1707,6 @@ public class GamePanel extends JPanel {
             + fastest.algorithm
         );
 
-        frontierTitleLabel.setText("COMPARISON COMPLETED");
-        frontierSizeLabel.setText("3 Algorithms");
-
-        frontierTextArea.setText(
-            "BFS, DFS, and A* completed.\n\n"
-            + "Fastest algorithm: "
-            + fastest.algorithm
-            + "\n\nExecution time: "
-            + String.format("%.4f ms", fastest.executionTime)
-        );
-
-        explanationTextArea.setText(
-            "ALGORITHM COMPARISON COMPLETED\n\n"
-            + "All three algorithms solved the same maze.\n\n"
-            + "Fastest algorithm: "
-            + fastest.algorithm
-            + "\n\nExecution time: "
-            + String.format("%.4f ms", fastest.executionTime)
-            + "\n\nThe live results are displayed below "
-            + "the three maze panels."
-        );
-
         autoStartButton.setEnabled(true);
         changeMazeButton.setEnabled(true);
         backButton.setEnabled(true);
@@ -2088,8 +1754,6 @@ public class GamePanel extends JPanel {
 
             statusLabel.setText("No solution was found.");
 
-            updateAlgorithmExplanation();
-
             mazeCanvas.repaint();
 
             return;
@@ -2098,8 +1762,6 @@ public class GamePanel extends JPanel {
         statusLabel.setText(
             selectedMode + " is exploring the maze..."
         );
-
-        updateAlgorithmExplanation();
 
         algorithmTimer.start();
     }
@@ -2124,9 +1786,6 @@ public class GamePanel extends JPanel {
             visitedIndex++;
 
             visitedValue.setText(String.valueOf(visitedIndex));
-
-            updateFrontierDisplay(visitedIndex - 1);
-            updateAlgorithmExplanation();
 
             statusLabel.setText(
                 selectedMode + " is exploring... Visited: " + visitedIndex
@@ -2175,8 +1834,6 @@ public class GamePanel extends JPanel {
 
             pathValue.setText(String.valueOf(pathIndex));
 
-            updateAlgorithmExplanation();
-
             statusLabel.setText(
                 selectedMode + " is following the solution... "
                 + pathIndex + "/" + solutionPath.size()
@@ -2217,8 +1874,6 @@ public class GamePanel extends JPanel {
             statusLabel.setText(
                 selectedMode + " completed successfully!"
             );
-
-            updateAlgorithmExplanation();
 
             mazeCanvas.repaint();
 
@@ -2443,9 +2098,6 @@ public class GamePanel extends JPanel {
     // ==========================================
 
     private void winGame() {
-
-        // Comparison mode uses its own completion table.
-        // Never show the normal victory popup for comparison.
 
         if ("Algorithm Comparison".equals(selectedMode)) {
             return;
